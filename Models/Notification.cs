@@ -2,7 +2,7 @@
 
 namespace electronica.Models
 {
-    public class NotificationMod
+    public class Notification
     {
         [Key]
         public int NotifID { get; set; }
@@ -10,5 +10,7 @@ namespace electronica.Models
         public string Subject { get; set; }
         public string Message { get; set; }
         public bool IsSent { get; set; }
+        public string Role { get; set; }
+
     }
 }

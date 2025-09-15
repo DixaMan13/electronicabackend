@@ -9,8 +9,8 @@ namespace electronica.Data
     {
         public ElectronicaDbContext(DbContextOptions<ElectronicaDbContext> options) : base(options) { }
 
-        public DbSet<FeedbackMod> Feedbacks { get; set; }
-        public DbSet<NotificationMod> Notifications { get; set; }
+        public DbSet<Feedback> Feedbacks { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
     }
 
 
