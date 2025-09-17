@@ -9,9 +9,11 @@ using electronica.Data;
 using electronica.Models;
 
 
-
+namespace electronica.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Participant")]
     public class FeedbackController : ControllerBase
     {
         private readonly ElectronicaDbContext _context;
@@ -21,15 +23,10 @@ using electronica.Models;
             _context = context;
         }
 
-        [HttpPost("submit")] // to be updated into participant's controller api
-        public async Task<IActionResult> SubmitFeedback([FromBody] Feedback feedback)
-        {
-            _context.Feedbacks.Add(feedback);
-            await _context.SaveChangesAsync();
-            return Ok(feedback);
-        }
+        
 
-        [HttpGet("event/{eventId}")] //to be updated into speaker's controller api
+        [HttpGet("event/{eventId}")]
+        [Authorize(Roles = "Admin,Speaker")]
         public async Task<IActionResult> GetFeedbackForEvent(int eventId)
         {
             var feedbacks = await _context.Feedbacks
@@ -37,7 +34,25 @@ using electronica.Models;
                 .ToListAsync();
             return Ok(feedbacks);
         }
-    
+
+        [HttpPost("submit")]
+        public async Task<IActionResult> SubmitFeedback([FromBody] List<Feedback> feedbackList)
+        {
+            if (feedbackList == null || !feedbackList.Any())
+            {
+                return BadRequest("Feedback list is empty.");
+            }
+
+            
+            _context.Feedbacks.AddRange(feedbackList);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Feedback submitted successfully." });
+        }
+
+    }
+
+
 
 
 }

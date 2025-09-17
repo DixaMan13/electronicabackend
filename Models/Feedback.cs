@@ -8,18 +8,15 @@ namespace electronica.Models
     {
         [Key]
         public int FeedBackID { get; set; }
+        [Required]
         public int EventID { get; set; }
+        [Required]
         public int ParticipantID { get; set; }
-        public string Question { get; set; } = "Please submit your valuable feedback about the course and the speaker.";
         [Required]
-        public string Answer { get; set; }
+        public string Question { get; set; }
         [Required]
-        public int Rating { get; set; }
-
-
-        public Event Event { get; set; }
-        public Participant Participant { get; set; }
-
-
+        public string Answer { get; set; } 
+        public int? Rating { get; set; } 
     }
+
 }

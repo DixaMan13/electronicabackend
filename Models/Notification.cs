@@ -6,7 +6,7 @@ namespace electronica.Models
     {
         [Key]
         public int NotifID { get; set; }
-        public string RecipientEmail { get; set; }
+        //public string RecipientEmail { get; set; }
         public string Subject { get; set; }
         public string Message { get; set; }
         public bool IsSent { get; set; }

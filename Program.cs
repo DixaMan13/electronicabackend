@@ -14,6 +14,20 @@ builder.Services.AddDbContext<ElectronicaDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular",
+        policy => policy.WithOrigins("http://localhost:4200") // Angular dev server
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
+});
+
+app.UseCors("AllowAngular");
+
+
+
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
