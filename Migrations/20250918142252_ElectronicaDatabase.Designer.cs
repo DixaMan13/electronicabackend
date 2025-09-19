@@ -11,8 +11,8 @@ using electronica.Data;
 namespace electronica.Migrations
 {
     [DbContext(typeof(ElectronicaDbContext))]
-    [Migration("20250915042725_ElectronicaDB")]
-    partial class ElectronicaDB
+    [Migration("20250918142252_ElectronicaDatabase")]
+    partial class ElectronicaDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,7 +24,7 @@ namespace electronica.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("electronica.Models.FeedbackMod", b =>
+            modelBuilder.Entity("electronica.Models.Feedback", b =>
                 {
                     b.Property<int>("FeedBackID")
                         .ValueGeneratedOnAdd()
@@ -46,12 +46,15 @@ namespace electronica.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
                     b.HasKey("FeedBackID");
 
                     b.ToTable("Feedbacks");
                 });
 
-            modelBuilder.Entity("electronica.Models.NotificationMod", b =>
+            modelBuilder.Entity("electronica.Models.Notification", b =>
                 {
                     b.Property<int>("NotifID")
                         .ValueGeneratedOnAdd()
@@ -66,7 +69,7 @@ namespace electronica.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RecipientEmail")
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

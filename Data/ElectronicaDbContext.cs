@@ -11,6 +11,10 @@ namespace electronica.Data
 
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<Participant> Participants { get; set; }
+
+
     }
 
 

@@ -1,101 +1,81 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using electronica.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using electronica.Data;
+using electronica.Models;
+using electronica.Dtos;
+using System.Threading.Tasks;
+using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace electronica.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
-    public class NotificationController : ControllerBase
+    [Route("api/[controller]")]
+    public class NotificationsController : ControllerBase
     {
+        private readonly ElectronicaDbContext _db;
+        private readonly ILogger<NotificationsController> _logger;
 
-        private readonly ElectronicaDbContext _context;
-
-        public NotificationController(ElectronicaDbContext context)
+        public NotificationsController(ElectronicaDbContext db, ILogger<NotificationsController> logger)
         {
-            _context = context;
+            _db = db;
+            _logger = logger;
         }
 
-        [HttpPost("enroll")]
-        public async Task<IActionResult> EnrollParticipant(int eventId, int participantId)
+        // POST: api/notifications
+        // Admin creates a notification 
+        [HttpPost]
+        public async Task<IActionResult> CreateNotification([FromBody] NotificationCreateDto dto)
         {
-            // Your enrollment logic here...
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            // Create notification for Admin, to be added in enrollment of new course api(admin)
-            var notification = new Notification
+            var notif = new Notification
             {
-                Subject = "New Enrollment",
-                Message = $"Participant {participantId} enrolled for event {eventId}.",
-                Role = "Admin"
+                Subject = dto.Subject,
+                Message = dto.Message,
+                Role = dto.Role,
+                IsSent = dto.IsSent
             };
 
-            _context.Notifications.Add(notification);
-            await _context.SaveChangesAsync();
+            _db.Notifications.Add(notif);
+            await _db.SaveChangesAsync();
 
-            return Ok("Enrolled and notification sent.");
+            return CreatedAtAction(nameof(GetNotificationById), new { id = notif.NotifID }, notif);
         }
 
-
-        [HttpPost("create")]
-        public async Task<IActionResult> CreateSpeaker(Speaker speaker)
+        // GET: api/notifications/{id}
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetNotificationById(int id)
         {
-            // Save speaker logic...
-
-            // to be added to the create speaker api(admin)
-            var notification = new Notification
-            {
-                Subject = "Welcome to Electronica",
-                Message = "Your speaker profile has been created. Please log in and update your details.",
-                Role = "Speaker",
-                //UserId = speaker.Id
-            };
-
-            _context.Notifications.Add(notification);
-            await _context.SaveChangesAsync();
-
-            return Ok("Speaker created and notified.");
+            var n = await _db.Notifications.FindAsync(id);
+            if (n == null) return NotFound();
+            return Ok(n);
         }
 
-        [HttpPost("cancel")]
-        public async Task<IActionResult> CancelEvent(int eventId, string reason)
+        // GET: api/notifications/role/Participant
+        // Fetch notifications targeted for a role. Use this from client by passing user's role.
+        [HttpGet("role/{role}")]
+        public async Task<IActionResult> GetNotificationsByRole(string role)
         {
-            // Cancel logic...
-
-            // Notify participants and speakers, to be added to the cancellation of event api(admin)
-            var participants = _context.Participants.Where(p => p.Events.Any(e => e.EventId == eventId)).ToList();
-            var speakers = _context.Speakers.Where(s => s.Events.Any(e => e.EventId == eventId)).ToList();
-
-            foreach (var user in participants)
+            // If role is "All" or empty => return all
+            if (string.IsNullOrWhiteSpace(role) || role.ToLower() == "all")
             {
-                _context.Notifications.Add(new Notification
-                {
-                    Subject = "Event Cancelled",
-                    Message = $"Event {eventId} has been cancelled. Reason: {reason}",
-                    Role = "Participant",
-                    //UserId = user.Id
-                });
+                var all = await _db.Notifications.OrderByDescending(n => n.NotifID).ToListAsync();
+                return Ok(all);
             }
 
-            foreach (var user in speakers)
-            {
-                _context.Notifications.Add(new Notification
-                {
-                    Subject = "Event Cancelled",
-                    Message = $"Event {eventId} has been cancelled. Reason: {reason}",
-                    Role = "Speaker",
-                    //UserId = user.Id
-                });
-            }
+            var list = await _db.Notifications
+                .Where(n => n.Role == role)
+                .OrderByDescending(n => n.NotifID)
+                .ToListAsync();
 
-            await _context.SaveChangesAsync();
-
-            return Ok("Event cancelled and notifications sent.");
+            return Ok(list);
         }
 
+        
+            
 
+       
     }
-
 }
-
-

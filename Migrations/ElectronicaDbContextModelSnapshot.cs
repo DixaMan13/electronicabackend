@@ -21,7 +21,7 @@ namespace electronica.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("electronica.Models.FeedbackMod", b =>
+            modelBuilder.Entity("electronica.Models.Feedback", b =>
                 {
                     b.Property<int>("FeedBackID")
                         .ValueGeneratedOnAdd()
@@ -43,12 +43,15 @@ namespace electronica.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
                     b.HasKey("FeedBackID");
 
                     b.ToTable("Feedbacks");
                 });
 
-            modelBuilder.Entity("electronica.Models.NotificationMod", b =>
+            modelBuilder.Entity("electronica.Models.Notification", b =>
                 {
                     b.Property<int>("NotifID")
                         .ValueGeneratedOnAdd()
@@ -63,7 +66,7 @@ namespace electronica.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RecipientEmail")
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

@@ -1,58 +1,79 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using System;
-using System.Linq;
-using Microsoft.EntityFrameworkCore;
-using electronica.Data;
+﻿using electronica.Data;
+using electronica.Dtos;
 using electronica.Models;
-
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace electronica.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Participant")]
     public class FeedbackController : ControllerBase
     {
-        private readonly ElectronicaDbContext _context;
+        private readonly ElectronicaDbContext _db;
+        private readonly ILogger<FeedbackController> _logger;
 
-        public FeedbackController(ElectronicaDbContext context)
+        public FeedbackController(ElectronicaDbContext db, ILogger<FeedbackController> logger)
         {
-            _context = context;
+            _db = db;
+            _logger = logger;
         }
+
+        // POST: api/feedback
+        // Create a new feedback entry
+        
+        // GET: api/feedback/{id}
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetFeedbackById(int id)
+        {
+            var fb = await _db.Feedbacks.FindAsync(id);
+            if (fb == null) return NotFound();
+            return Ok(fb);
+        }
+
+        // GET: api/feedback/event/5
+        [HttpGet("event/{eventId:int}")]
+        public async Task<IActionResult> GetFeedbackByEvent(int eventId)
+        {
+            var list = await _db.Feedbacks
+                .Where(f => f.EventID == eventId)
+                .OrderByDescending(f => f.FeedBackID)
+                .ToListAsync();
+
+            return Ok(list);
+        }
+
 
         
 
-        [HttpGet("event/{eventId}")]
-        [Authorize(Roles = "Admin,Speaker")]
-        public async Task<IActionResult> GetFeedbackForEvent(int eventId)
+    [Authorize(Roles = "Participant")]
+    [HttpPost]
+    public async Task<IActionResult> CreateFeedback([FromBody] FeedbackCreateDto dto)
+    {
+        var participantId = User.FindFirst("ParticipantId")?.Value;
+        if (participantId == null) return Unauthorized();
+
+        var feedback = new Feedback
         {
-            var feedbacks = await _context.Feedbacks
-                .Where(f => f.EventId == eventId)
-                .ToListAsync();
-            return Ok(feedbacks);
-        }
+            EventID = dto.EventID,
+            ParticipantID = int.Parse(participantId),
+            Question = dto.Question,
+            Answer = dto.Answer,
+            Rating = dto.Rating
+        };
 
-        [HttpPost("submit")]
-        public async Task<IActionResult> SubmitFeedback([FromBody] List<Feedback> feedbackList)
-        {
-            if (feedbackList == null || !feedbackList.Any())
-            {
-                return BadRequest("Feedback list is empty.");
-            }
+        _db.Feedbacks.Add(feedback);
+        await _db.SaveChangesAsync();
 
-            
-            _context.Feedbacks.AddRange(feedbackList);
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Feedback submitted successfully." });
-        }
-
+        return Ok(feedback);
     }
 
 
 
 
+}
 }
